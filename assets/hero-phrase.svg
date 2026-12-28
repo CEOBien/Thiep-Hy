@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 130">
+  <defs>
+    <path id="curve" d="M24 112 Q200 -10 376 112"/>
+  </defs>
+  <text fill="#e2e8d9" font-family="Georgia,serif" font-size="21" letter-spacing="6" text-anchor="middle">
+    <textPath href="#curve" startOffset="50%">LOVE NEVER FAILS</textPath>
+  </text>
+  <g fill="#e2e8d9">
+    <path d="m19 96 4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+    <path d="m381 96 4 9 9 4-9 4-4 9-4-9-9-4 9-4z"/>
+  </g>
+</svg>

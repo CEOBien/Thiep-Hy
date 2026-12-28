@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<defs><pattern id="pattern" width="42" height="42" patternUnits="userSpaceOnUse"><path fill="#305b50" d="M0 0h8v16h12v8H0zM16 0h18v8H16zM26 16h16v16h-8v-8h-8zM8 30h16v12H8z"/></pattern>
+<g id="box" fill="#134438"><rect width="54" height="54" rx="7"/><rect x="8" y="8" width="38" height="38" fill="white"/><rect x="15" y="15" width="24" height="24"/></g></defs>
+<rect width="240" height="240" fill="white"/><rect x="12" y="12" width="216" height="216" fill="url(#pattern)"/>
+<use href="#box" x="12" y="12"/><use href="#box" x="174" y="12"/><use href="#box" x="12" y="174"/>
+<rect x="4" y="83" width="232" height="74" rx="8" fill="#103f34" stroke="#e4bf76" stroke-width="3"/>
+<text x="120" y="129" font-family="Arial" font-weight="bold" font-size="24" text-anchor="middle" fill="#ffe7ae">QR MẪU</text></svg>

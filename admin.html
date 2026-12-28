@@ -1,0 +1,138 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ cưới • Xuân Hải & Trà My</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f4eb;color:#113d33;font:15px/1.55 system-ui}main{max-width:1120px;margin:auto;padding:22px 4%}
+header{background:#09382f;color:#ffe4ad;padding:28px 5%;display:flex;align-items:center;justify-content:space-between}
+h1,h2{font:normal 30px Georgia;margin:8px 0}h2{font-size:23px}small{letter-spacing:1px}
+section,article{background:white;border:1px solid #e7dfca;border-radius:16px;padding:20px;margin:16px 0}
+button,a,input,textarea,select{font:inherit;padding:9px 13px;border:1px solid #ccc7b8;border-radius:10px;max-width:100%;margin:4px 0}
+button,a{cursor:pointer;background:#fffcf5;color:#124237;text-decoration:none;display:inline-block}
+button:hover,a:hover,.primary{background:#145143;color:white}button:disabled{opacity:.5}
+input,textarea{width:100%}#search{width:260px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}
+.grid article{margin:0}.grid b{display:block;font:32px Georgia;color:#916222}
+#login{max-width:420px;margin:8vh auto}#notice{position:sticky;top:6px;background:#ffe7ad;padding:10px;z-index:3;border-radius:8px}#notice:empty{display:none}
+.list{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}td,th{border-bottom:1px solid #eee;padding:12px 6px;min-width:95px;overflow-wrap:anywhere}th{color:#81704e}td:last-child{min-width:215px}td button,td a{font-size:13px;margin-right:5px}
+#cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}img{display:block;width:175px;max-height:230px;object-fit:contain;margin:auto}label{display:block;margin:8px 0}p{overflow-wrap:anywhere}
+
+@media(max-width:680px){
+ table,tr,td{display:block}
+ tr:first-child{display:none}
+ tr{padding:12px 0;border-bottom:1px solid #decfae}
+ td,td:last-child{border:none;min-width:0;padding:3px 0}
+ td:not(:last-child)::before{content:attr(data-heading);font-size:12px;color:#806c46;display:inline-block;width:90px}
+ td:last-child{display:flex;flex-wrap:wrap;gap:3px}
+ td button,td a{padding:9px}
+}
+</style>
+<header><div><small>囍　 XUÂN HẢI & TRÀ MY</small><h1>Sổ cưới</h1></div><a href="./" target="_blank">Xem thiệp ↗</a></header>
+<main><div id="notice" role="status"></div>
+<section id="login"><h2>Đăng nhập quản trị</h2><form id="auth"><label>Mật khẩu<input type="password" id="password" autocomplete="current-password" required></label><button class="primary">Đăng nhập</button></form></section>
+<div id="app" hidden>
+<div id="stats" class="grid"></div>
+<p>Thống kê theo phản hồi mới nhất của từng thiệp có mã. Tổng số người gồm khách nhận lời và người đi cùng.</p>
+<button id="refresh">Làm mới</button> <button id="sync">Đồng bộ Google Sheets</button> <button id="logout">Đăng xuất</button>
+<section><h2>Danh sách khách mời</h2>
+<form id="add"><textarea rows="2" id="names" placeholder="Mỗi dòng một tên hoặc một gia đình" required></textarea><button class="primary">Thêm khách & tạo link</button></form>
+<p id="local"></p><input id="search" type="search" placeholder="Tìm theo tên"><select id="filter"><option value="">Tất cả</option><option value="yes">Sẽ đến</option><option value="no">Vắng mặt</option><option value="pending">Chờ trả lời</option></select>
+<button id="export">Xuất CSV cho Excel</button><div class="list" id="people"></div></section>
+<section><h2>Lịch sử xác nhận</h2><p>Các phản hồi chưa gắn mã nằm ngoài thống kê.</p><div class="list" id="history"></div></section>
+<section><h2>Lời chúc công khai</h2><div class="list" id="messages"></div></section>
+<section><h2>Hộp quà mừng</h2><p>Tải ảnh QR từ ứng dụng ngân hàng, tối đa 1 MB mỗi ảnh. Kiểm tra đúng người nhận trước khi lưu. Chỉ mục có ảnh thật mới hiển thị sau khi thay mẫu.</p><div class="grid" id="cards"></div><button class="primary" id="save">Lưu hộp quà</button></section>
+</div></main>
+<script>window.STATIC_WEDDING=true</script><script src="assets/cloud.js"></script>
+<script>
+const $=id=>document.getElementById(id)
+const node=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e}
+let state,rows,timer
+function notify(message){$('notice').textContent=message;clearTimeout(timer);timer=setTimeout(()=>$('notice').textContent='',6000)}
+let sessionToken=''
+async function api(route='',data){
+ if(pagesMode){
+  try{
+   const response=await sheetCall(route.slice(1)||'admin',data,sessionToken)
+   if(response.token)sessionToken=response.token
+   return response
+  }catch(error){
+   if(error.message==='Vui lòng đăng nhập'){$('login').hidden=false;$('app').hidden=true}
+   throw error
+  }
+ }
+ const r=await fetch('/api/admin'+route,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{})
+ if(r.status===401){$('login').hidden=false;$('app').hidden=true}
+ const result=await r.json()
+ if(!r.ok)throw Error(result.error)
+ return result
+}
+window.onunhandledrejection=e=>notify(e.reason.message)
+function action(label,fn){const b=node('button',label);b.onclick=fn;return b}
+function remove(kind,id){return action('Xóa',async()=>{
+ if(confirm(kind==='guests'?'Xóa khách và vô hiệu link xác nhận? Lịch sử phản hồi vẫn được giữ.':'Xóa bản ghi này?'))render(await api('/remove',{kind,id}))
+})}
+function table(id,headers,items){
+ const t=node('table',''),head=t.insertRow()
+ headers.forEach(h=>head.append(node('th',h)))
+ for(const cells of items){
+  const row=t.insertRow()
+  cells.forEach((value,i)=>{const cell=row.insertCell();cell.dataset.heading=headers[i];cell.append(...[value].flat())})
+ }
+ $(id).replaceChildren(items.length?t:node('p','Chưa có dữ liệu.'))
+}
+function link(g){const url=new URL('./',location.href);url.searchParams.set('guest',g.name);url.searchParams.set('invite',g.id);return url.href}
+const statusText={yes:'Sẽ đến',no:'Vắng mặt',pending:'Chờ trả lời'}
+const date=x=>new Date(x.createdAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+function people(){
+ const matches=rows.filter(g=>(!$('filter').value||g.status===$('filter').value)&&g.name.toLowerCase().includes($('search').value.trim().toLowerCase()))
+ table('people',['Tên khách','Phản hồi','Đi cùng','Thiệp riêng'],matches.map(g=>{
+  const a=node('a','Xem');a.href=link(g);a.target='_blank'
+  const copy=action('Chép link',async()=>{try{await navigator.clipboard.writeText(a.href);notify('Đã chép link của '+g.name)}catch{prompt('Sao chép link',a.href)}})
+  return [g.name,statusText[g.status],g.count,[a,copy,remove('guests',g.id)]]
+ }))
+}
+function render(data){
+ state=data;$('login').hidden=true;$('app').hidden=false
+ const latest=new Map(data.rsvp.map(r=>[r.invite,r]))
+ rows=data.guests.map(g=>({...g,status:latest.get(g.id)?.attending||'pending',count:latest.get(g.id)?.guests||0}))
+ const count=s=>rows.filter(g=>g.status===s).length
+ $('stats').replaceChildren(...Object.entries({'Thiệp mời':rows.length,'Sẽ đến':count('yes'),'Vắng mặt':count('no'),'Chờ trả lời':count('pending'),'Tổng người':count('yes')+rows.reduce((a,g)=>a+g.count,0),'Lời chúc':data.wishes.length}).map(([k,v])=>{const a=node('article',k);a.append(node('b',v));return a}))
+ people()
+ const names=new Map(rows.map(g=>[g.id,g.name]))
+ table('history',['Thời điểm','Tên gửi','Thiệp','Phản hồi','Đi cùng','Thao tác'],[...data.rsvp].reverse().map(r=>[date(r),r.name,names.get(r.invite)||'Chưa gắn mã',statusText[r.attending],r.guests||0,remove('rsvp',r.id)]))
+ table('messages',['Thời điểm','Tên','Nội dung','Thao tác'],[...data.wishes].reverse().map(w=>[date(w),w.name,w.message,remove('wishes',w.id)]))
+ $('sync').textContent=data.configured?'Đồng bộ Google Sheets':'Google Sheets · Chưa kết nối'
+ $('cards').replaceChildren()
+ const items=['Chú rể','Cô dâu'].map((role,i)=>{
+  const item={name:['Đào Xuân Hải','Nguyễn Thị Trà My'][i],bank:['MBBank','Vietcombank'][i],account:'',qr:'',...data.gifts[i]}
+  const card=node('article',''),img=node('img','');img.src=item.qr||'assets/sample.svg'
+  card.append(node('h2',role),img)
+  for(const [k,label] of Object.entries({name:'Chủ tài khoản',bank:'Ngân hàng',account:'Số tài khoản (tùy chọn)'})){
+   const l=node('label',label),input=node('input','');input.value=item[k];input.oninput=()=>item[k]=input.value.trim();l.append(input);card.append(l)
+  }
+  const file=node('input','');file.type='file';file.accept='image/png,image/jpeg,image/webp'
+  file.onchange=async()=>{
+   const f=file.files[0];if(!f)return
+   if(f.size>1000000){file.value='';return notify('Ảnh quá lớn')}
+   const reader=new FileReader()
+   reader.onload=async()=>{const test=new Image();test.src=reader.result;try{await test.decode();item.qr=img.src=reader.result}catch{notify('Ảnh không hợp lệ')}}
+   reader.readAsDataURL(f)
+  }
+  card.append(file,action('Gỡ ảnh',()=>{file.value=item.qr='';img.src='assets/sample.svg'}));$('cards').append(card);return item
+ })
+ $('save').onclick=async()=>{render(await api('/gifts',{items}));notify('Đã lưu. Tải lại thiệp để xem thay đổi.')}
+}
+$('auth').onsubmit=async e=>{e.preventDefault();render(await api('/login',{password:$('password').value}));$('password').value=''}
+$('add').onsubmit=async e=>{e.preventDefault();render(await api('/add',{names:$('names').value}));$('names').value=''}
+$('logout').onclick=async()=>{await api('/logout',{});location.reload()}
+$('refresh').onclick=async()=>render(await api())
+$('search').oninput=$('filter').onchange=people
+$('sync').onclick=async()=>{
+ if(!state.configured)return notify('Xem mục Đồng bộ quản trị trong README để cài Apps Script.')
+ if(confirm('Cập nhật ba tab Thiệp trong Google Sheets bằng dữ liệu hiện tại?')){await api('/sync',{});notify('Đã đồng bộ Google Sheets')}
+}
+$('export').onclick=()=>{
+ const all=[['Khách','Phản hồi','Đi cùng','Link'],...rows.map(g=>[g.name,statusText[g.status],g.count,link(g)]),[],['Lịch sử','Tên','Phản hồi','Đi cùng','Mã'],...state.rsvp.map(r=>[date(r),r.name,statusText[r.attending],r.guests||0,r.invite||'']),[],['Thời gian','Tên','Lời chúc'],...state.wishes.map(w=>[date(w),w.name,w.message])]
+ const csv=all.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=node('a','');a.download='so-cuoi.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+if(['localhost','127.0.0.1'].includes(location.hostname))$('local').textContent='Link trên máy này chỉ dùng xem thử. Hãy sao chép link từ tên miền công khai khi gửi thật.'
+if(pagesMode){$('sync').hidden=true;notify(SHEET_ENDPOINT?'Dùng mật khẩu do Google Apps Script tạo.':'Chưa đặt URL /exec trong assets/cloud.js.')}else api().then(render).catch(e=>{if(e.message!=='Vui lòng đăng nhập')notify(e.message)})
+</script></html>
