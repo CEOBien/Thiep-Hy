@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<linearGradient id="sage" x2="0" y2="1"><stop stop-color="#e7ebbf"/><stop offset=".5" stop-color="#b1ba85"/><stop offset=".51" stop-color="#959e69"/><stop offset="1" stop-color="#687345"/></linearGradient>
+<linearGradient id="silk" x2=".2" y2="1"><stop stop-color="#fff0e1"/><stop offset=".3" stop-color="#eca7ad"/><stop offset="1" stop-color="#9e4054"/></linearGradient>
+<radialGradient id="pearl" cx=".3" cy=".25" r=".8"><stop stop-color="white"/><stop offset=".65" stop-color="#fae4ca"/><stop offset="1" stop-color="#bf9876"/></radialGradient>
+<g id="sprig">
+<path d="M0 0Q76 -26 163 0" fill="none" stroke="#e7d6a3"/>
+<path transform="translate(15 -4) rotate(-35) scale(1)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(31 -8) rotate(37) scale(0.94)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(47 -11) rotate(-35) scale(0.88)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(63 -12) rotate(37) scale(0.8200000000000001)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(79 -13) rotate(-35) scale(0.76)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(95 -12) rotate(37) scale(0.7)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(111 -11) rotate(-35) scale(0.64)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(127 -8) rotate(37) scale(0.5800000000000001)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+<path transform="translate(143 -4) rotate(-35) scale(0.52)" fill="url(#sage)" d="M0 0Q14 -15 44 0Q22 13 0 0"/>
+</g>
+<g id="rose">
+<path transform="rotate(0) scale(1.000)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(137) scale(0.961)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(274) scale(0.922)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(411) scale(0.883)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(548) scale(0.844)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(685) scale(0.805)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(822) scale(0.766)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(959) scale(0.727)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1096) scale(0.688)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1233) scale(0.649)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1370) scale(0.610)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1507) scale(0.571)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1644) scale(0.532)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1781) scale(0.493)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(1918) scale(0.454)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2055) scale(0.415)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2192) scale(0.376)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2329) scale(0.337)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2466) scale(0.298)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2603) scale(0.259)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2740) scale(0.220)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(2877) scale(0.181)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<path transform="rotate(3014) scale(0.142)" d="M-4 2C-35 -9 -29 -34 -13 -33C-1 -35 4 -44 16 -33Q34 -15 4 2Q17 -21 -4 2" fill="url(#silk)" stroke="#ffe2d6" stroke-width=".6"/>
+<circle r="3" fill="url(#pearl)"/></g>
+</defs>
+<use href="#sprig" transform="translate(29 32) rotate(-2)"/>
+<use href="#sprig" transform="translate(31 25) rotate(93)"/>
+<use href="#sprig" transform="translate(43 29) rotate(37) scale(.5)"/>
+<use href="#rose" transform="translate(94 26) scale(.53)"/>
+<use href="#rose" transform="translate(26 96) scale(.69)"/>
+<use href="#rose" transform="translate(46 46)"/>
+<g fill="url(#pearl)"><circle cx="83" cy="60" r="5"/><circle cx="94" cy="62" r="3"/><circle cx="66" cy="84" r="4"/><circle cx="51" cy="113" r="4"/><circle cx="44" cy="121" r="2"/><circle cx="124" cy="46" r="3"/><circle cx="136" cy="42" r="5"/><circle cx="19" cy="66" r="4"/><circle cx="15" cy="73" r="2"/><circle cx="43" cy="152" r="3"/></g>
+</svg>
