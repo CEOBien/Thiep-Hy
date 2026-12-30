@@ -23,18 +23,32 @@ input,textarea{width:100%}#search{width:260px}.grid{display:grid;grid-template-c
  td:last-child{display:flex;flex-wrap:wrap;gap:3px}
  td button,td a{padding:9px}
 }
+#planning{display:grid;grid-template-columns:1.5fr 1fr;gap:28px}
+#planning h2{margin:0 0 14px}
+#segments{height:18px;display:flex;border-radius:20px;overflow:hidden;background:#ecebe4}
+#legend{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+#legend span:before{content:"";display:inline-block;background:var(--tone);width:10px;height:10px;border-radius:50%;margin-right:6px}
+#planning label{display:flex;align-items:center;gap:10px}
+#capacity{width:84px}
+#estimate{display:block;color:#174e40;font-weight:600}
+#planning p,#found{font-size:14px;margin-bottom:0}
+@media(max-width:720px){#planning{grid-template-columns:1fr;gap:18px}.grid article{padding:13px}.grid{grid-template-columns:1fr 1fr}}
 </style>
 <header><div><small>囍　 XUÂN HẢI & TRÀ MY</small><h1>Sổ cưới</h1></div><a href="./" target="_blank">Xem thiệp ↗</a></header>
 <main><div id="notice" role="status"></div>
 <section id="login"><h2>Đăng nhập quản trị</h2><form id="auth"><label>Mật khẩu<input type="password" id="password" autocomplete="current-password" required></label><button class="primary">Đăng nhập</button></form></section>
 <div id="app" hidden>
 <div id="stats" class="grid"></div>
+<section id="planning">
+ <div><h2>Phản hồi theo thiệp</h2><div id="segments" aria-hidden="true"></div><div id="legend"></div><p id="progress"></p></div>
+ <div><h2>Dự tính bàn tiệc</h2><label>Số người mỗi bàn <input id="capacity" type="number" min="1" step="1" required value="10"></label><output id="estimate" for="capacity"></output></div>
+</section>
 <p>Thống kê theo phản hồi mới nhất của từng thiệp có mã. Tổng số người gồm khách nhận lời và người đi cùng.</p>
 <button id="refresh">Làm mới</button> <button id="sync">Đồng bộ Google Sheets</button> <button id="logout">Đăng xuất</button>
 <section><h2>Danh sách khách mời</h2>
 <form id="add"><textarea rows="2" id="names" placeholder="Mỗi dòng một tên hoặc một gia đình" required></textarea><button class="primary">Thêm khách & tạo link</button></form>
-<p id="local"></p><input id="search" type="search" placeholder="Tìm theo tên"><select id="filter"><option value="">Tất cả</option><option value="yes">Sẽ đến</option><option value="no">Vắng mặt</option><option value="pending">Chờ trả lời</option></select>
-<button id="export">Xuất CSV cho Excel</button><div class="list" id="people"></div></section>
+<p id="local"></p><input id="search" type="search" placeholder="Tìm tên hoặc mã thiệp" aria-label="Tìm tên hoặc mã thiệp"><select id="filter"><option value="">Tất cả</option><option value="yes">Sẽ đến</option><option value="no">Vắng mặt</option><option value="pending">Chờ trả lời</option></select>
+<button id="export">Xuất CSV cho Excel</button><p id="found" role="status"></p><div class="list" id="people"></div></section>
 <section><h2>Lịch sử xác nhận</h2><p>Các phản hồi chưa gắn mã nằm ngoài thống kê.</p><div class="list" id="history"></div></section>
 <section><h2>Lời chúc công khai</h2><div class="list" id="messages"></div></section>
 <section><h2>Hộp quà mừng</h2><p>Tải ảnh QR từ ứng dụng ngân hàng, tối đa 1 MB mỗi ảnh. Kiểm tra đúng người nhận trước khi lưu. Chỉ mục có ảnh thật mới hiển thị sau khi thay mẫu.</p><div class="grid" id="cards"></div><button class="primary" id="save">Lưu hộp quà</button></section>
@@ -80,12 +94,44 @@ function table(id,headers,items){
 function link(g){const url=new URL('./',location.href);url.searchParams.set('guest',g.name);url.searchParams.set('invite',g.id);return url.href}
 const statusText={yes:'Sẽ đến',no:'Vắng mặt',pending:'Chờ trả lời'}
 const date=x=>new Date(x.createdAt).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+function headcount(status,companions){return status==='yes'?Number(companions||0)+1:0}
+function normalizeQuery(value){
+ return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').trim().replace(/\s+/g,' ')
+}
+function totalPeople(items){return items.reduce((sum,g)=>sum+headcount(g.status,g.count),0)}
+function updateTables(){
+ const seats=$('capacity').valueAsNumber
+ if(!$('capacity').validity.valid){$('estimate').textContent='Nhập số nguyên lớn hơn 0.';return}
+ const guests=totalPeople(rows)
+ const tables=Math.ceil(guests/seats)
+ $('estimate').textContent=guests+' người đã xác nhận · '+tables+' bàn · '+(tables*seats-guests)+' chỗ trống'
+}
+$('capacity').oninput=updateTables
+function planning(count){
+ $('segments').replaceChildren()
+ $('legend').replaceChildren()
+ for(const [status,tone] of [['yes','#20604e'],['no','#bd7256'],['pending','#cab884']]){
+  const n=count(status)
+  const bar=node('span','')
+  bar.style.flex=String(n)
+  bar.style.background=tone
+  $('segments').append(bar)
+  const label=node('span',statusText[status]+' · '+n)
+  label.style.setProperty('--tone',tone)
+  $('legend').append(label)
+ }
+ const answered=rows.length-count('pending')
+ $('progress').textContent=rows.length?answered+'/'+rows.length+' thiệp đã phản hồi ('+Math.round(100*answered/rows.length)+'%)':'Chưa có thiệp nào.'
+ updateTables()
+}
 function people(){
- const matches=rows.filter(g=>(!$('filter').value||g.status===$('filter').value)&&g.name.toLowerCase().includes($('search').value.trim().toLowerCase()))
- table('people',['Tên khách','Phản hồi','Đi cùng','Thiệp riêng'],matches.map(g=>{
+ const query=normalizeQuery($('search').value)
+ const matches=rows.filter(g=>(!$('filter').value||g.status===$('filter').value)&&normalizeQuery(g.name+' '+g.id).includes(query))
+ $('found').textContent=matches.length+' thiệp · '+totalPeople(matches)+' người xác nhận tham dự'
+ table('people',['Tên khách','Phản hồi','Đi cùng','Tổng người','Thiệp riêng'],matches.map(g=>{
   const a=node('a','Xem');a.href=link(g);a.target='_blank'
   const copy=action('Chép link',async()=>{try{await navigator.clipboard.writeText(a.href);notify('Đã chép link của '+g.name)}catch{prompt('Sao chép link',a.href)}})
-  return [g.name,statusText[g.status],g.count,[a,copy,remove('guests',g.id)]]
+  return [g.name,statusText[g.status],g.count,headcount(g.status,g.count),[a,copy,remove('guests',g.id)]]
  }))
 }
 function render(data){
@@ -93,10 +139,11 @@ function render(data){
  const latest=new Map(data.rsvp.map(r=>[r.invite,r]))
  rows=data.guests.map(g=>({...g,status:latest.get(g.id)?.attending||'pending',count:latest.get(g.id)?.guests||0}))
  const count=s=>rows.filter(g=>g.status===s).length
- $('stats').replaceChildren(...Object.entries({'Thiệp mời':rows.length,'Sẽ đến':count('yes'),'Vắng mặt':count('no'),'Chờ trả lời':count('pending'),'Tổng người':count('yes')+rows.reduce((a,g)=>a+g.count,0),'Lời chúc':data.wishes.length}).map(([k,v])=>{const a=node('article',k);a.append(node('b',v));return a}))
+ $('stats').replaceChildren(...Object.entries({'Thiệp mời':rows.length,'Sẽ đến':count('yes'),'Vắng mặt':count('no'),'Chờ trả lời':count('pending'),'Tổng người':totalPeople(rows),'Lời chúc':data.wishes.length}).map(([k,v])=>{const a=node('article',k);a.append(node('b',v));return a}))
+ planning(count)
  people()
  const names=new Map(rows.map(g=>[g.id,g.name]))
- table('history',['Thời điểm','Tên gửi','Thiệp','Phản hồi','Đi cùng','Thao tác'],[...data.rsvp].reverse().map(r=>[date(r),r.name,names.get(r.invite)||'Chưa gắn mã',statusText[r.attending],r.guests||0,remove('rsvp',r.id)]))
+ table('history',['Thời điểm','Tên gửi','Thiệp','Phản hồi','Đi cùng','Tổng người','Thao tác'],[...data.rsvp].reverse().map(r=>[date(r),r.name,names.get(r.invite)||'Chưa gắn mã',statusText[r.attending],r.guests||0,headcount(r.attending,r.guests),remove('rsvp',r.id)]))
  table('messages',['Thời điểm','Tên','Nội dung','Thao tác'],[...data.wishes].reverse().map(w=>[date(w),w.name,w.message,remove('wishes',w.id)]))
  $('sync').textContent=data.configured?'Đồng bộ Google Sheets':'Google Sheets · Chưa kết nối'
  $('cards').replaceChildren()
@@ -129,7 +176,7 @@ $('sync').onclick=async()=>{
  if(confirm('Cập nhật ba tab Thiệp trong Google Sheets bằng dữ liệu hiện tại?')){await api('/sync',{});notify('Đã đồng bộ Google Sheets')}
 }
 $('export').onclick=()=>{
- const all=[['Khách','Phản hồi','Đi cùng','Link'],...rows.map(g=>[g.name,statusText[g.status],g.count,link(g)]),[],['Lịch sử','Tên','Phản hồi','Đi cùng','Mã'],...state.rsvp.map(r=>[date(r),r.name,statusText[r.attending],r.guests||0,r.invite||'']),[],['Thời gian','Tên','Lời chúc'],...state.wishes.map(w=>[date(w),w.name,w.message])]
+ const all=[['Khách','Phản hồi','Đi cùng','Tổng người','Link'],...rows.map(g=>[g.name,statusText[g.status],g.count,headcount(g.status,g.count),link(g)]),[],['Lịch sử','Tên','Phản hồi','Đi cùng','Tổng người','Mã'],...state.rsvp.map(r=>[date(r),r.name,statusText[r.attending],r.guests||0,headcount(r.attending,r.guests),r.invite||'']),[],['Thời gian','Tên','Lời chúc'],...state.wishes.map(w=>[date(w),w.name,w.message])]
  const csv=all.map(row=>row.map(v=>'"'+String(v).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=node('a','');a.download='so-cuoi.csv';a.href=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
